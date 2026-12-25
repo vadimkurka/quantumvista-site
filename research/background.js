@@ -22,7 +22,7 @@
     const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+    const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000); // fit() sets the shape
     camera.position.z = 3;
 
     const count = 2000;
@@ -55,11 +55,22 @@
     // Never more pixels than the screen has: a phone showing the desktop layout shrinks the page.
     const view = window.visualViewport;
     let width = 0, height = 0, ratio = 0;
+    // The height of the canvas sets the size of the whole picture. So it is the height of the screen without
+    // the address bar of a phone, and at the same width it never shrinks: hiding the bar changes nothing.
+    const tallest = ()=>{
+      const css = canvas.style, before = css.height;
+      css.height = '100vh';
+      css.height = '100lvh'; // a browser that does not know lvh keeps vh
+      const h = Math.max(canvas.clientHeight, window.innerHeight);
+      css.height = before;
+      return h;
+    };
     const fit = guard(()=>{
-      const w = window.innerWidth, h = window.innerHeight;
+      const w = window.innerWidth, h = w === width ? Math.max(height, tallest()) : tallest();
       const r = Math.min(window.devicePixelRatio * (view ? Math.min(view.scale, 1) : 1), 2);
       if(w === width && h === height && r === ratio) return;
       width = w; height = h; ratio = r;
+      canvas.style.height = h + 'px';
       camera.aspect = w/h;
       camera.updateProjectionMatrix();
       renderer.setDrawingBufferSize(w, h, r);
@@ -87,7 +98,7 @@
     });
     animate();
 
-    // The address bar of a phone hides during a scroll and changes the height: fit once, when that is over.
+    // A turned phone or a new window size: fit once, when that is over.
     // The points keep moving all the time.
     let waiting = 0;
     const later = ()=>{ clearTimeout(waiting); waiting = setTimeout(fit, 250); };
