@@ -14,7 +14,7 @@
   --cyan-glow2:rgba(0,242,255,0.25);
   --white:#f0f0f0;
   --gray:#888;
-  --gray2:#555;
+  --gray2:#8a8a8a;
   --dark:#333;
   --font:'DM Sans',sans-serif;
   --mono:'IBM Plex Mono',monospace;
@@ -22,7 +22,7 @@
   --ease:cubic-bezier(0.16,1,0.3,1);
 }
 
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
 
 body{
   font-family:var(--font);
@@ -52,10 +52,12 @@ body::after{
 
 /* ═══ NAV ═══ */
 .nav{
-  position:fixed;top:0;left:0;right:0;z-index:100;
+  position:absolute;top:0;left:0;right:0;z-index:100;
   padding:0 24px;
-  transition:all 0.5s var(--ease);
+  /* Not "all": the border would then start from the text color and flash as a white line. */
+  transition:background-color 0.5s var(--ease),backdrop-filter 0.5s var(--ease);
 }
+.nav.js{position:fixed}
 .nav.scrolled{
   background:rgba(5,5,5,0.8);
   backdrop-filter:blur(30px) saturate(1.5);
@@ -101,7 +103,7 @@ body::after{
   border-color:var(--cyan)!important;
   box-shadow:0 0 25px rgba(0,242,255,0.1)!important;
 }
-.nav-toggle{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px}
+.nav-toggle{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:12px;margin-right:-12px;min-height:44px;justify-content:center}
 .nav-toggle span{width:20px;height:1.5px;background:var(--gray);transition:all 0.3s}
 
 /* ═══ CONTAINER ═══ */
@@ -121,7 +123,7 @@ body::after{
   font-family:var(--mono);font-size:11px;font-weight:500;
   color:var(--cyan);letter-spacing:1.5px;text-transform:uppercase;
   margin-bottom:32px;
-  opacity:0;animation:fadeUp 0.8s 0.2s var(--ease) forwards;
+  animation:rise 0.8s 0.2s var(--ease) backwards;
 }
 .hero-tag .pulse{
   width:6px;height:6px;background:var(--cyan);border-radius:50%;
@@ -135,7 +137,7 @@ body::after{
   line-height:1.1;
   letter-spacing:-2px;
   margin-bottom:28px;
-  opacity:0;animation:fadeUp 0.9s 0.35s var(--ease) forwards;
+  animation:rise 0.9s 0.35s var(--ease) backwards;
 }
 .hero h1 strong{
   font-weight:700;
@@ -149,12 +151,12 @@ body::after{
   color:var(--gray);
   max-width:480px;
   margin-bottom:44px;
-  opacity:0;animation:fadeUp 0.9s 0.5s var(--ease) forwards;
+  animation:rise 0.9s 0.5s var(--ease) backwards;
 }
 
 .hero-actions{
   display:flex;gap:14px;flex-wrap:wrap;
-  opacity:0;animation:fadeUp 0.9s 0.65s var(--ease) forwards;
+  animation:rise 0.9s 0.65s var(--ease) backwards;
 }
 
 .btn-main{
@@ -285,7 +287,7 @@ section{padding:120px 0;position:relative;z-index:1}
 .ventures-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:52px}
 .venture-stage{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:1px;text-transform:uppercase;color:var(--cyan-dim);margin-bottom:12px;position:relative;z-index:1}
 .ventures-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;margin-top:36px}
-.ventures-footer p{font-size:14px;color:var(--gray);max-width:650px}
+.ventures-footer p{flex:1 1 260px;font-size:14px;color:var(--gray);max-width:650px}
 .ventures-footer .btn-ghost{flex-shrink:0}
 
 /* ═══ PROCESS ═══ */
@@ -339,10 +341,10 @@ section{padding:120px 0;position:relative;z-index:1}
 .f-group input,.f-group textarea{
   width:100%;padding:11px 14px;
   background:rgba(255,255,255,0.03);
-  border:1px solid var(--card-border);
+  border:1px solid #6b6b6b;
   border-radius:8px;color:var(--white);
   font-family:var(--font);font-size:14px;
-  transition:all 0.3s;outline:none;
+  transition:all 0.3s;
 }
 .f-group input::placeholder,.f-group textarea::placeholder{color:var(--gray2)}
 .f-group input:focus,.f-group textarea:focus{
@@ -368,19 +370,16 @@ section{padding:120px 0;position:relative;z-index:1}
   border-top:1px solid var(--card-border);
   padding:40px 0;
 }
-.footer-inner{display:flex;justify-content:space-between;align-items:center}
+.footer-inner{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
 .footer-l{font-size:12px;color:var(--gray2)}
 .footer-l strong{color:var(--gray);font-weight:500}
 .footer-r{display:flex;gap:20px}
 .footer-r a{font-size:12px;color:var(--gray2);transition:color 0.3s}
 .footer-r a:hover{color:var(--gray)}
 
-/* ═══ SCROLL REVEALS ═══ */
-.rv{opacity:0;transform:translateY(28px);transition:opacity 0.7s var(--ease),transform 0.7s var(--ease)}
-.rv.vis{opacity:1;transform:translateY(0)}
-
 /* ═══ ANIMATIONS ═══ */
-@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+/* Movement only: text is never hidden for the sake of animation. */
+@keyframes rise{from{transform:translateY(24px)}}
 @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 8px var(--cyan)}50%{opacity:0.5;box-shadow:0 0 2px var(--cyan)}}
 
 /* ═══ RESPONSIVE ═══ */
@@ -392,15 +391,6 @@ section{padding:120px 0;position:relative;z-index:1}
 }
 @media(max-width:640px){
   section{padding:80px 0}
-  .nav-links{display:none}
-  .nav-toggle{display:flex}
-  .nav-links.open{
-    display:flex;flex-direction:column;
-    position:absolute;top:70px;left:0;right:0;
-    background:rgba(5,5,5,0.97);backdrop-filter:blur(30px);
-    padding:20px 24px;gap:16px;
-    border-bottom:1px solid var(--card-border);
-  }
   .services-grid{grid-template-columns:1fr}
   .ventures-grid{grid-template-columns:1fr}
   .f-row{grid-template-columns:1fr}
@@ -435,15 +425,30 @@ section{padding:120px 0;position:relative;z-index:1}
 @media(max-width:960px){.detail-grid{grid-template-columns:1fr;gap:32px}}
 @media(max-width:640px){.project-hero{min-height:auto;padding:150px 0 72px}.detail-copy p{font-size:15px}.article p{font-size:15px}}
 
-/* Five navigation items need a tablet breakpoint; mobile visual language unchanged. */
+/* The menu is visible by default. Only when site.js is running does it become a button and a panel. */
 @media(max-width:850px){
-  .nav-links{display:none}
-  .nav-toggle{display:flex}
-  .nav-links.open{
+  .nav:not(.js){position:relative}
+  .nav:not(.js) .nav-inner{height:auto;min-height:70px;flex-wrap:wrap;gap:12px 24px;padding:18px 0}
+  .nav:not(.js) .nav-links{flex-wrap:wrap;gap:8px 20px}
+  .nav-links a:not(.nav-cta){padding:3px 0}
+  .nav.js .nav-links{display:none}
+  .nav.js .nav-toggle{display:flex}
+  .nav.js .nav-links.open{
     display:flex;flex-direction:column;
     position:absolute;top:70px;left:0;right:0;
+    max-height:calc(100vh - 70px);overflow-y:auto;
     background:rgba(5,5,5,0.97);backdrop-filter:blur(30px);
     padding:20px 24px;gap:16px;
     border-bottom:1px solid var(--card-border);
   }
+}
+
+/* accessibility */
+.skip{position:absolute;left:-9999px;top:0;z-index:1000;background:#050505;color:#00F2FF;padding:12px 18px}
+.skip:focus{left:12px;top:12px}
+main:focus{outline:none}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #00F2FF;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}
+  #particle-canvas{display:none}
 }
